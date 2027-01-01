@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-<meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>KNR Spotting Map — 한국철도 출사 · 광선 · 고도 · 시각표 뷰어 v1.0</title>
+<meta name="referrer" content="no-referrer-when-downgrade" />
+<title>KNR Spotting Map — 한국철도 출사 · 광선 · 고도 · 시각표 뷰어 v1.1</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="./config.js"></script>
@@ -131,11 +131,11 @@
     background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); transition: 0.15s;
   }
   .chip.active { color: #fff; border-color: #38bdf8; background: #0284c7; }
-  .chip[data-type="KTX"].active { background: #7c3aed; border-color: #c4b5fd; }
+  .chip[data-type="KTX"].active { background: #2563eb; border-color: #93c5fd; }
   .chip[data-type="ITX-새마을"].active { background: #dc2626; border-color: #fca5a5; }
-  .chip[data-type="ITX-마음"].active { background: #d97706; border-color: #fde68a; }
-  .chip[data-type="무궁화"].active { background: #2563eb; border-color: #93c5fd; }
-  .chip[data-type="화물"].active { background: #475569; border-color: #cbd5e1; }
+  .chip[data-type="ITX-마음"].active { background: #dc2626; border-color: #fca5a5; }
+  .chip[data-type="무궁화"].active { background: #64748b; border-color: #cbd5e1; }
+  .chip[data-type="화물"].active { background: #64748b; border-color: #cbd5e1; }
 
   .live-strip {
     padding: 7px 10px; background: linear-gradient(135deg, #172554, #0f172a);
@@ -161,13 +161,23 @@
   .tr-card.running { border-left: 3.5px solid #10b981; }
   .tr-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .tr-badge {
-    font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 4px; color: #fff;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 900; padding: 1.5px 6px 1.5px 3px; border-radius: 5px; color: #fff;
   }
-  .tr-badge.ktx { background: #7c3aed; }
+  .tr-badge.ktx { background: #2563eb; }
   .tr-badge.saemaeul { background: #dc2626; }
-  .tr-badge.maum { background: #d97706; }
-  .tr-badge.mugunghwa { background: #2563eb; }
-  .tr-badge.freight { background: #475569; }
+  .tr-badge.maum { background: #dc2626; }
+  .tr-badge.mugunghwa { background: #64748b; }
+  .tr-badge.freight { background: #64748b; }
+  .train-logo-pill {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: rgba(255,255,255,0.95); border-radius: 3.5px;
+    padding: 0 4px; height: 14px; line-height: 14px;
+    font-size: 8.5px; font-weight: 900; letter-spacing: -0.3px;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+    flex-shrink: 0;
+  }
+  .train-logo-pill svg { display: block; flex-shrink: 0; }
   .tr-time { font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 800; color: #7dd3fc; }
   .tr-sub { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 4px; gap: 6px; }
 
@@ -263,7 +273,7 @@
 
   /* Map Custom DOM Markers */
   .train-marker {
-    display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 5px;
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 3px; border-radius: 999px;
     font-size: 10px; font-weight: 900; color: #fff; border: 1.5px solid #fff;
     box-shadow: 0 3px 10px rgba(0,0,0,0.75); white-space: nowrap; cursor: pointer;
     font-family: ui-monospace, monospace;
@@ -416,6 +426,61 @@
   .modal-head { padding: 11px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
   .modal-body { padding: 13px 14px; overflow-y: auto; font-size: 12px; color: #cbd5e1; line-height: 1.55; }
 
+  
+  /* Hotfix v1.0.1: Direction Letterboxes, Sun Compass Letterboxes & Picker UI */
+  .dir-box {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 10px; font-weight: 900; padding: 1.5px 6px; border-radius: 4px;
+    letter-spacing: 0.2px; line-height: 1.25; white-space: nowrap; flex-shrink: 0;
+  }
+  .dir-box.down {
+    background: rgba(14, 165, 233, 0.22); border: 1px solid #38bdf8; color: #bae6fd;
+  }
+  .dir-box.up {
+    background: rgba(16, 185, 129, 0.22); border: 1px solid #34d399; color: #a7f3d0;
+  }
+  .sun-lbox {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px; border-radius: 6px;
+    background: rgba(9, 13, 22, 0.94); border: 1.5px solid #facc15;
+    color: #fef08a; font-family: ui-monospace, monospace;
+    font-size: 11px; font-weight: 900; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85); pointer-events: none;
+  }
+  .sun-lbox.rise { border-color: #fb923c; color: #fed7aa; }
+  .sun-lbox.set { border-color: #f87171; color: #fecaca; }
+  .sun-lbox.night { border-color: #a78bfa; color: #ddd6fe; }
+  .sun-lbox.cardinal {
+    padding: 1px 5px; border-radius: 99px; border: 1px solid #64748b;
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc; font-size: 10px;
+  }
+  .line-dir-lbox {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 6px;
+    background: rgba(9, 13, 22, 0.92); font-size: 10.5px; font-weight: 900;
+    white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.8); pointer-events: none;
+  }
+  .line-dir-lbox.up { border: 1.5px solid #34d399; color: #a7f3d0; }
+  .line-dir-lbox.down { border: 1.5px solid #38bdf8; color: #bae6fd; }
+  .live-korail-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #a7f3d0;
+    white-space: nowrap; transition: 0.15s;
+  }
+  .live-korail-btn:hover { background: #059669; color: #fff; border-color: #6ee7b7; }
+  .date-pill-wrap {
+    cursor: pointer; user-select: none; position: relative;
+  }
+  .date-pill-wrap input[type="date"] {
+    cursor: pointer; color-scheme: dark;
+  }
+  .date-pill-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer; filter: invert(0.85) sepia(0.5) saturate(3) hue-rotate(10deg);
+    opacity: 0.95; padding: 2px;
+  }
+  .tool-card.fov-card, .tool-card.shadow-card { left: 52px; }
+
   /* Mobile Bottom Nav & Sheets */
   .mobile-bottom-nav, .mobile-sheet-backdrop, .sheet-grab { display: none; }
   @media (max-width: 960px) {
@@ -463,7 +528,7 @@
         <span class="knr-badge">KNR</span>
         <span style="font-size:11px;font-weight:800;color:#7dd3fc;">PRIVATE ACCESS</span>
       </div>
-      <span style="font-size:10.5px;color:#64748b;">MapLibre GL JS v1.0</span>
+      <span style="font-size:10.5px;color:#64748b;">MapLibre GL JS v1.1</span>
     </div>
     <div>
       <h2 style="font-size:16px;font-weight:800;color:#f8fafc;">🔒 한국철도 스포팅 뷰어 접속 잠금</h2>
@@ -510,28 +575,42 @@
       <span class="knr-badge">KNR</span>
       <div class="title-wrap">
         <h1>한국철도 스포팅 가이드</h1>
-        <div class="sub">v1.0 · MapLibre 3D · OSM 노선벡터 · NOAA 광선 · Terrarium 고도 · 도심 그림자</div>
+        <div class="sub">v1.1 · 12개 노선팩 · MapLibre 3D · OSM 노선벡터 · NOAA 광선 · Terrarium 고도</div>
       </div>
     </div>
 
     <div class="header-controls">
-      <!-- Line Pack Selector -->
+      <!-- Line Pack Selector (12 Lines Pack v1.1) -->
       <select class="hdr-sel line-sel" id="linePackSelect" aria-label="노선 팩 선택">
-        <option value="gyeongbu">🚆 경부선 (일반선 · 118편)</option>
-        <option value="honam">🚆 호남선 (일반선 · 66편)</option>
-        <option value="yeongdong" disabled>⛰ 영동·태백선 (Pack 2 예정)</option>
-        <option value="gyeongbuk" disabled>🛤 경북선 (Pack 3 예정)</option>
-        <option value="west" disabled>🚆 전라·장항선 (Pack 4 예정)</option>
-        <option value="south" disabled>🚆 경전·목포보성선 (Pack 5 예정)</option>
-        <option value="hsr" disabled>🚄 고속선 전용 (Pack 6 예정)</option>
+        <optgroup label="🚄 고속선 (KTX)">
+          <option value="gyeongbu_hsr">🚄 경부고속선 (KTX · 248편)</option>
+          <option value="honam_hsr">🚄 호남고속선 (KTX · 124편)</option>
+        </optgroup>
+        <optgroup label="🚆 주요 간선 (일반·준고속)">
+          <option value="gyeongbu" selected>🚆 경부선 (일반선 · 118편)</option>
+          <option value="honam">🚆 호남선 (일반선 · 66편)</option>
+          <option value="janghang">🚆 장항선 (일반선 · 37편)</option>
+          <option value="gyeongjeon">🚆 경전선 (일반·KTX · 81편)</option>
+          <option value="donghae">🚆 동해선 (일반·KTX · 101편)</option>
+          <option value="daegu">🚆 대구선 (동대구~포항 · 46편)</option>
+          <option value="gyeongbuk">🛤 경북선 (김천~영주 · 10편)</option>
+        </optgroup>
+        <optgroup label="⚡ 광역전철 (선로·역 · API 연동 예정)">
+          <option value="gyeongchun">⚡ 경춘선 (상봉~춘천 · 선로전용)</option>
+          <option value="gyeongui">⚡ 경의선 (서울~도라산 · 선로전용)</option>
+          <option value="gyeongwon">⚡ 경원선 (용산~연천 · 선로전용)</option>
+        </optgroup>
       </select>
 
-      <!-- Date Picker (Auto-syncs NOAA solar & Weekday/Weekend timetable!) -->
-      <label class="hdr-btn date-pill" title="날짜 변경 (태양광량 & 평일/주말 자동 반영)">
+      <!-- Date Picker (Click anywhere to open calendar immediately!) -->
+      <div class="hdr-btn date-pill date-pill-wrap" id="datePillWrap" role="button" tabindex="0" title="클릭하여 달력에서 날짜 선택 (태양광량 & 평일/주말 자동 반영)">
         <span>📅</span>
         <input type="date" id="datePicker" style="background:none;border:none;color:#fde68a;font-weight:800;font-size:11.5px;font-family:inherit;outline:none;cursor:pointer;" />
         <span id="hdrDayBadge" style="font-size:10px;background:#f59e0b;color:#1c1917;padding:1px 4px;border-radius:3px;">평일</span>
-      </label>
+      </div>
+
+      <!-- Korail Real-Time Train Location GIS -->
+      <a class="live-korail-btn" href="https://gis.korail.com/korailTalk/entrance?route=main" target="_blank" rel="noopener noreferrer" title="코레일 공식 실시간 여객열차 위치 GIS 열기">📡 실시간 열차위치 ↗</a>
 
       <!-- Korea Field Check Dropdown -->
       <div class="field-dd desktop-only" id="fieldDd">
@@ -546,8 +625,8 @@
           <a class="field-dd-item" href="https://www.airkorea.or.kr/web/" target="_blank" rel="noopener noreferrer">
             <div>🌫 에어코리아 미세먼지<small>장거리 부감·망원 시정 체크</small></div><span>↗</span>
           </a>
-          <a class="field-dd-item" href="https://www.korail.com/ticket/main" target="_blank" rel="noopener noreferrer">
-            <div>🚂 코레일 열차조회<small>실시간 지연·임시열차 확인</small></div><span>↗</span>
+          <a class="field-dd-item" href="https://gis.korail.com/korailTalk/entrance?route=main" target="_blank" rel="noopener noreferrer">
+            <div>📡 코레일 실시간 열차위치<small>여객열차 실시간 GIS 위치·지연 확인</small></div><span>↗</span>
           </a>
         </div>
       </div>
@@ -568,7 +647,10 @@
       </div>
       <div class="live-strip">
         <span class="live-clock" id="liveKstClock">KST --:--:--</span>
-        <span class="live-active-cnt" id="liveRunningBadge">운행중 0편</span>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <a class="live-korail-btn" style="padding:1px 6px;font-size:10px;" href="https://gis.korail.com/korailTalk/entrance?route=main" target="_blank" rel="noopener noreferrer">📡 실시간GIS↗</a>
+          <span class="live-active-cnt" id="liveRunningBadge">운행중 0편</span>
+        </div>
       </div>
       <div class="sb-section">
         <div style="display:flex;gap:5px;">
@@ -610,11 +692,15 @@
         </div>
         <div class="hud-body">
           <select class="sel" id="baseMapSelect" style="padding:4px 6px;font-size:11px;">
-            <option value="vworld_base">🗺 브이월드 일반지도</option>
-            <option value="vworld_sat">🛰 브이월드 항공사진</option>
-            <option value="vworld_hyb">🛰 브이월드 하이브리드</option>
-            <option value="vworld_dark">🌙 브이월드 야간지도</option>
-            <option value="osm">🌍 OSM 기본지도 (키 불필요)</option>
+            <option value="osm">🗺 OSM 일반지도 (안정·기본)</option>
+            <option value="esri_sat">🛰 위성·항공사진 (Esri 고화질)</option>
+            <option value="esri_hyb">🛰 위성 하이브리드 (Esri+도로·지명)</option>
+            <option value="topo">⛰ 등고선 지형도 (OpenTopoMap)</option>
+            <option value="carto_dark">🌙 다크 지도 (Carto Dark)</option>
+            <option value="vworld_base">🇰🇷 브이월드 일반지도 (API)</option>
+            <option value="vworld_sat">🇰🇷 브이월드 항공사진 (API)</option>
+            <option value="vworld_hyb">🇰🇷 브이월드 하이브리드 (API)</option>
+            <option value="vworld_dark">🇰🇷 브이월드 야간지도 (API)</option>
           </select>
           <div class="hud-btns">
             <button type="button" class="hud-btn active" id="btnScale50k">1:50,000</button>
@@ -703,6 +789,8 @@
           <option value="201">🚄 KTX-산천 / 청룡 (8~10량 · 약 201m)</option>
           <option value="150" selected>🚆 ITX-새마을 / 마음 (6량 · 약 150m)</option>
           <option value="160">🚆 무궁화호 (기관차+6량 · 약 160m)</option>
+          <option value="120">🚇 6량 전동열차 (약 120m)</option>
+          <option value="200">🚇 10량 전동열차 (약 200m)</option>
           <option value="310">📦 화물열차 (기관차+20량 · 약 310m)</option>
         </select>
         <div class="stat-2">
@@ -798,8 +886,8 @@
           <h4 style="font-size:12px;color:#7dd3fc;">➕ 스팟 메모·사진 등록 (삭제 비밀번호 잠금)</h4>
           <select class="sel" id="memoStationSel"></select>
           <div class="form-row">
-            <input class="inp" id="memoAuthor" type="text" required maxlength="60" placeholder="작성자 *" />
-            <input class="inp" id="memoPass" type="password" required placeholder="삭제 비밀번호 *" />
+            <input class="inp" id="memoAuthor" name="knr_memo_nick" type="text" autocomplete="off" required maxlength="60" placeholder="작성자 *" />
+            <input class="inp" id="memoPass" name="knr_memo_delpw" type="password" autocomplete="new-password" required placeholder="삭제 비밀번호 *" />
           </div>
           <input class="inp" id="memoTitle" type="text" required maxlength="120" placeholder="포인트명 / 제목 *" />
           <div class="tag-picks" id="memoTagPicks">
@@ -898,7 +986,7 @@
     <div class="modal-head"><h3>ⓘ 이용약관 · 안전 수칙 · 정보</h3><button type="button" class="icon-btn" data-close="infoModal">✕</button></div>
     <div class="modal-body" id="infoModalBody">
       <div style="background:#1e293b;padding:10px 12px;border-radius:8px;border:1px solid #334155;margin-bottom:10px;">
-        <div style="font-weight:800;color:#38bdf8;margin-bottom:4px;">제작자 및 출처 (KNR Spotting Map v1.0)</div>
+        <div style="font-weight:800;color:#38bdf8;margin-bottom:4px;">제작자 및 출처 (KNR Spotting Map v1.1)</div>
         <div><strong>제작자:</strong> 이서준 (@le2eseojun) · <a href="mailto:seojunlee@chungbuk.ac.kr">seojunlee@chungbuk.ac.kr</a></div>
         <div><strong>지도·데이터:</strong> 국토교통부 브이월드(V-World), OpenStreetMap (ODbL), OpenFreeMap, AWS Terrarium DEM, 코레일 공개 시각표(2026.11.01 기준)</div>
       </div>
@@ -976,12 +1064,14 @@ function getDayKind(dateStr) {
 }
 function trainRunsOnDate(tr, dateStr) {
   const dk = getDayKind(dateStr);
-  if (tr.days === "daily") return true;
-  if (tr.days === "weekday") return !dk.isWeekend;
-  if (tr.days === "weekend") return dk.isWeekend;
-  if (tr.days === "fri_sun") return dk.isFri || dk.isWeekend;
-  if (tr.days === "fri_sat") return dk.isFri || dk.dow === 6;
-  if (tr.days === "mon_only") return dk.isMon;
+  const d = tr.days || "daily";
+  if (d === "daily") return true;
+  if (d === "weekday") return !dk.isWeekend;
+  if (d === "weekend") return dk.isWeekend;
+  if (d === "fri_sun") return dk.isFri || dk.isWeekend;
+  if (d === "fri_sat") return dk.isFri || dk.dow === 6;
+  if (d === "mon_only") return dk.isMon;
+  if (/[월화수목금토일]/.test(d)) return d.includes(dk.label);
   return true;
 }
 
@@ -1105,7 +1195,7 @@ const state = {
   search: "",
   selectedTrainKey: null,
   selectedStation: null,
-  baseMap: VWORLD_KEY ? "vworld_base" : "osm",
+  baseMap: "osm",
   targetScale: 50000,
   autoLock: false,
   terrain3d: false,
@@ -1125,6 +1215,8 @@ const state = {
 let map = null;
 const trainMarkers = new Map();
 const pinMarkers = [];
+const sunLabelMarkers = [];
+const lineDirMarkers = [];
 let sunMarker = null, fovCamMarker = null, fovAimMarker = null, elevAMarker = null, elevBMarker = null, gpsMarker = null;
 
 // Major Korean Metro Bounding Boxes for Building Shadow Engine
@@ -1172,7 +1264,11 @@ function updateScaleHud() {
 
 function buildMapStyle(baseType) {
   const sources = {
-    osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap" },
+    osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: "© OpenStreetMap" },
+    esri_sat: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, attribution: "© Esri World Imagery" },
+    carto_lbl: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png", "https://b.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png"], tileSize: 256, maxzoom: 19, attribution: "© CARTO" },
+    topo: { type: "raster", tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png", "https://b.tile.opentopomap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 17, attribution: "© OpenTopoMap (CC-BY-SA)" },
+    carto_dark: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png", "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"], tileSize: 256, maxzoom: 19, attribution: "© CARTO · OSM" },
     terrarium: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], tileSize: 256, encoding: "terrarium", maxzoom: 15 },
     ofm: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
     "track-bg": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
@@ -1185,14 +1281,18 @@ function buildMapStyle(baseType) {
     "elev-src": { type: "geojson", data: { type: "FeatureCollection", features: [] } }
   };
   if (VWORLD_KEY) {
-    sources.vw_base = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Base/{z}/{y}/{x}.png`], tileSize: 256, attribution: "국토교통부 V-World" };
-    sources.vw_sat  = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Satellite/{z}/{y}/{x}.jpeg`], tileSize: 256, attribution: "국토교통부 V-World" };
-    sources.vw_hyb  = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Hybrid/{z}/{y}/{x}.png`], tileSize: 256 };
-    sources.vw_dark = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/midnight/{z}/{y}/{x}.png`], tileSize: 256, attribution: "국토교통부 V-World" };
+    sources.vw_base = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Base/{z}/{y}/{x}.png`], tileSize: 256, maxzoom: 19, attribution: "국토교통부 V-World" };
+    sources.vw_sat  = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Satellite/{z}/{y}/{x}.jpeg`], tileSize: 256, maxzoom: 19, attribution: "국토교통부 V-World" };
+    sources.vw_hyb  = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Hybrid/{z}/{y}/{x}.png`], tileSize: 256, maxzoom: 19 };
+    sources.vw_dark = { type: "raster", tiles: [`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/midnight/{z}/{y}/{x}.png`], tileSize: 256, maxzoom: 19, attribution: "국토교통부 V-World" };
   }
   const layers = [
     { id: "bg", type: "background", paint: { "background-color": "#0b1120" } },
-    { id: "lyr-osm", type: "raster", source: "osm", layout: { visibility: baseType === "osm" ? "visible" : "none" } }
+    { id: "lyr-osm", type: "raster", source: "osm", layout: { visibility: baseType === "osm" ? "visible" : "none" } },
+    { id: "lyr-esri-sat", type: "raster", source: "esri_sat", layout: { visibility: (baseType === "esri_sat" || baseType === "esri_hyb") ? "visible" : "none" } },
+    { id: "lyr-carto-lbl", type: "raster", source: "carto_lbl", layout: { visibility: baseType === "esri_hyb" ? "visible" : "none" } },
+    { id: "lyr-topo", type: "raster", source: "topo", layout: { visibility: baseType === "topo" ? "visible" : "none" } },
+    { id: "lyr-carto-dark", type: "raster", source: "carto_dark", layout: { visibility: baseType === "carto_dark" ? "visible" : "none" } }
   ];
   if (VWORLD_KEY) {
     layers.push(
@@ -1273,6 +1373,7 @@ function buildMapStyle(baseType) {
       id: "stations-label", type: "symbol", source: "stations-src",
       layout: {
         "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Bold"],
         "text-size": ["case", ["boolean", ["get", "major"], false], 12.5, 11],
         "text-offset": [1.0, 0], "text-anchor": "left",
         "text-allow-overlap": false
@@ -1281,22 +1382,49 @@ function buildMapStyle(baseType) {
     },
     {
       id: "sun-labels", type: "symbol", source: "sun-lbl-src",
-      layout: { "text-field": ["get", "t"], "text-size": 11, "text-allow-overlap": true },
+      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-allow-overlap": true },
       paint: { "text-color": ["coalesce", ["get", "c"], "#fde68a"], "text-halo-color": "#090d16", "text-halo-width": 2 }
     }
   );
   return { version: 8, glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf", sources, layers };
 }
 
-function switchBaseMap(type) {
-  if (!VWORLD_KEY && type.startsWith("vworld")) {
-    alert("브이월드 API 키가 config.js에 입력되지 않아 OSM 기본지도를 사용합니다.");
-    document.getElementById("baseMapSelect").value = "osm";
-    return;
+let vworldCorsOk = null;
+async function probeVworldCors() {
+  if (!VWORLD_KEY) return false;
+  if (vworldCorsOk !== null) return vworldCorsOk;
+  try {
+    const r = await fetch(`https://api.vworld.kr/req/wmts/1.0.0/${VWORLD_KEY}/Base/12/1592/3494.png`, { mode: "cors" });
+    vworldCorsOk = !!(r && r.ok);
+  } catch {
+    vworldCorsOk = false;
+  }
+  return vworldCorsOk;
+}
+
+async function switchBaseMap(type) {
+  if (type.startsWith("vworld")) {
+    if (!VWORLD_KEY) {
+      alert("브이월드 API 키가 config.js에 입력되지 않아 OSM 기본지도를 사용합니다.");
+      document.getElementById("baseMapSelect").value = "osm";
+      return;
+    }
+    const ok = await probeVworldCors();
+    if (!ok) {
+      const vb = document.getElementById("vworldBanner");
+      vb.querySelector("span").innerHTML = "⚠️ 브이월드 WMTS 서버가 WebGL 교차출처(CORS) 응답을 허용하지 않아 <strong>OSM 일반지도 · Esri 위성 · OpenTopoMap</strong>으로 자동 전환되었습니다. (브이월드 API 키 자체는 정상입니다!)";
+      vb.classList.add("show");
+      document.getElementById("baseMapSelect").value = "osm";
+      type = "osm";
+    }
   }
   state.baseMap = type;
   const vis = (id, on) => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); };
   vis("lyr-osm", type === "osm");
+  vis("lyr-esri-sat", type === "esri_sat" || type === "esri_hyb");
+  vis("lyr-carto-lbl", type === "esri_hyb");
+  vis("lyr-topo", type === "topo");
+  vis("lyr-carto-dark", type === "carto_dark");
   vis("lyr-vw-base", type === "vworld_base");
   vis("lyr-vw-sat", type === "vworld_sat" || type === "vworld_hyb");
   vis("lyr-vw-hyb", type === "vworld_hyb");
@@ -1306,7 +1434,7 @@ function switchBaseMap(type) {
 /* =====================================================================
  *  LINE PACK LOADER & 1D SPINE TRAIN INTERPOLATION
  * ===================================================================== */
-const MAJOR_STATIONS = new Set(["서울","용산","영등포","수원","평택","천안","조치원","대전","서대전","김천","구미","대구","동대구","밀양","구포","부산","익산","정읍","광주송정","광주","나주","목포"]);
+const MAJOR_STATIONS = new Set(["행신","서울","용산","영등포","광명","수서","동탄","평택지제","수원","평택","천안","천안아산","오송","조치원","대전","서대전","공주","김천","김천구미","구미","서대구","대구","동대구","경주","울산","밀양","구포","부산","부전","태화강","포항","영덕","울진","삼척","동해","강릉","영천","점촌","상주","영주","아산","온양온천","홍성","대천","장항","군산","익산","정읍","광주송정","광주","나주","목포","삼랑진","창원중앙","마산","진주","순천","보성","상봉","평내호평","가평","남춘천","춘천","디지털미디어시티","대곡","일산","문산","청량리","광운대","창동","의정부","동두천","연천"]);
 
 async function loadLinePack(lineId) {
   state.lineId = lineId;
@@ -1332,11 +1460,17 @@ async function loadLinePack(lineId) {
     }
     state.spineCumM = cum;
 
-    // Load Gyeongbu track as background corridor when Honam is active (Yongsan~Daejeon shared track)
-    if (lineId === "honam") {
-      fetch("./data/tracks/gyeongbu.geojson").then(r => r.ok ? r.json() : null).then(bg => {
-        if (bg && map.getSource("track-bg")) map.getSource("track-bg").setData(bg);
-      }).catch(()=>{});
+    // Load shared/connecting background corridors defined in pack.bgTracks
+    const bgIds = Array.isArray(pack.bgTracks) ? pack.bgTracks : (lineId === "honam" ? ["gyeongbu"] : []);
+    if (bgIds.length && map.getSource("track-bg")) {
+      Promise.all(bgIds.map(id => fetch(`./data/tracks/${id}.geojson`).then(r => r.ok ? r.json() : null).catch(() => null)))
+        .then(arr => {
+          const feats = [];
+          arr.forEach(gj => { if (gj && Array.isArray(gj.features)) feats.push(...gj.features); });
+          if (state.lineId === lineId && map.getSource("track-bg")) {
+            map.getSource("track-bg").setData({ type: "FeatureCollection", features: feats });
+          }
+        });
     } else if (map.getSource("track-bg")) {
       map.getSource("track-bg").setData({ type: "FeatureCollection", features: [] });
     }
@@ -1351,6 +1485,7 @@ async function loadLinePack(lineId) {
     }).catch(()=>{});
 
     updateStationsLayer();
+    renderLineDirectionLetterboxes();
     populateStationDropdowns();
     applyScale(state.targetScale, pack.center);
     updateSunsetMarker();
@@ -1417,12 +1552,35 @@ function updateStationsLayer() {
  *  TRAIN FILTERING & LIVE SIMULATION ENGINE
  * ===================================================================== */
 function trainTypeBucket(ttype) {
-  if (ttype.startsWith("KTX")) return "KTX";
-  if (ttype.includes("새마을")) return "ITX-새마을";
-  if (ttype.includes("마음")) return "ITX-마음";
-  if (ttype.includes("무궁화")) return "무궁화";
-  if (ttype.includes("화물")) return "화물";
-  return "무궁화";
+  const t = String(ttype || "");
+  if (t.startsWith("KTX") || t.startsWith("SRT")) return "KTX";
+  if (t.includes("새마을")) return "ITX-새마을";
+  if (t.includes("마음")) return "ITX-마음";
+  if (t.includes("화물")) return "화물";
+  return "무궁화"; // 무궁화 · 누리로
+}
+function dirBoxHtml(dir) {
+  return dir === "down"
+    ? `<span class="dir-box down">▼ 하행</span>`
+    : `<span class="dir-box up">▲ 상행</span>`;
+}
+function renderLineDirectionLetterboxes() {
+  lineDirMarkers.forEach(m => m.remove());
+  lineDirMarkers.length = 0;
+  if (!state.pack || !map || !state.pack.stations.length) return;
+  const stns = state.pack.stations.filter(s => !s.branch);
+  if (stns.length < 2) return;
+  const first = stns[0], last = stns[stns.length - 1];
+  const upEl = document.createElement("div");
+  upEl.className = "line-dir-lbox up";
+  upEl.textContent = `▲ 상행 (${first.name} 방면)`;
+  const dnEl = document.createElement("div");
+  dnEl.className = "line-dir-lbox down";
+  dnEl.textContent = `▼ 하행 (${last.name} 방면)`;
+  lineDirMarkers.push(
+    new maplibregl.Marker({ element: upEl, offset: [0, -22] }).setLngLat([first.lng, first.lat]).addTo(map),
+    new maplibregl.Marker({ element: dnEl, offset: [0, 22] }).setLngLat([last.lng, last.lat]).addTo(map)
+  );
 }
 function trainBadgeCls(ttype) {
   const b = trainTypeBucket(ttype);
@@ -1430,7 +1588,25 @@ function trainBadgeCls(ttype) {
 }
 function trainColor(ttype) {
   const b = trainTypeBucket(ttype);
-  return { "KTX":"#7c3aed", "ITX-새마을":"#dc2626", "ITX-마음":"#d97706", "무궁화":"#2563eb", "화물":"#475569" }[b] || "#2563eb";
+  if (b === "KTX") return "#2563eb";
+  if (b === "ITX-새마을" || b === "ITX-마음") return "#dc2626";
+  return "#64748b";
+}
+function trainLogoMeta(ttype) {
+  const t = String(ttype || "");
+  if (t.includes("청룡")) return { short: "청룡", fg: "#1d4ed8", path: "M1 8.5h8.2L11.5 5H5.2L1 8.5zM3 9.8h7.5v1.1H3z" };
+  if (t.includes("이음")) return { short: "이음", fg: "#1d4ed8", path: "M1 8.5h8.2L11.5 5H5.2L1 8.5zM3 9.8h7.5v1.1H3z" };
+  if (t.includes("산천")) return { short: "산천", fg: "#1d4ed8", path: "M1 8.5h8.2L11.5 5H5.2L1 8.5zM3 9.8h7.5v1.1H3z" };
+  if (t.startsWith("KTX")) return { short: "KTX", fg: "#1d4ed8", path: "M1 8.5h8.2L11.5 5H5.2L1 8.5zM3 9.8h7.5v1.1H3z" };
+  if (t.includes("새마을")) return { short: "새마을", fg: "#b91c1c", path: "M1.5 8.5h8.8L11.2 5H3L1.5 8.5zM2.5 9.8h7.5v1.1H2.5z" };
+  if (t.includes("마음")) return { short: "마음", fg: "#b91c1c", path: "M1.5 8.5h8.8L11.2 5H3L1.5 8.5zM2.5 9.8h7.5v1.1H2.5z" };
+  if (t.includes("누리로")) return { short: "누리로", fg: "#334155", path: "M2 4.2h8v5H2zM3 9.8h6v1.1H3z" };
+  if (t.includes("화물")) return { short: "화물", fg: "#334155", path: "M1 4.5h4.5v4.5H1zM6.2 5.2H11v3.8H6.2zM2 9.8h8v1H2z" };
+  return { short: "무궁화", fg: "#334155", path: "M2 4.2h8v5H2zM3 9.8h6v1.1H3z" };
+}
+function trainLogoHtml(ttype) {
+  const m = trainLogoMeta(ttype);
+  return `<span class="train-logo-pill" style="color:${m.fg};"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="${m.path}" fill="${m.fg}"/></svg>${m.short}</span>`;
 }
 function getAllTrains() {
   if (!state.pack) return [];
@@ -1475,7 +1651,15 @@ function renderTrainList() {
   const el = document.getElementById("trainList");
   el.innerHTML = "";
   if (!list.length) {
-    el.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:24px 8px;font-size:11.5px;">조건에 맞는 열차가 없습니다.<br/>화물 열차는 상단 [📦 화물 불러오기]로 CSV/JSON을 추가할 수 있습니다.</div>`;
+    if (state.pack && state.pack.metroPending && !state.freightTrains.length) {
+      el.innerHTML = `<div style="background:rgba(14,165,233,0.1);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:14px 11px;margin:6px 2px;color:#cbd5e1;font-size:11.5px;line-height:1.55;">
+        <div style="font-weight:900;color:#38bdf8;margin-bottom:5px;">⚡ 광역전철 구간 (API 추후 연동 예정)</div>
+        전동열차 시각표는 추후 실시간 API 연동 시 자동 반영됩니다.<br/>
+        현재도 <b>OSM 선로 벡터·역 좌표·광선·렌즈 화각(FOV)·고도·도심 그림자·스팟 메모</b> 및 상단 <b>[📦 화물 불러오기]</b> 기능을 모두 이용하실 수 있습니다.
+      </div>`;
+    } else {
+      el.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:24px 8px;font-size:11.5px;">조건에 맞는 열차가 없습니다.<br/>화물 열차는 상단 [📦 화물 불러오기]로 CSV/JSON을 추가할 수 있습니다.</div>`;
+    }
     return;
   }
   const simM = Number(state.simMin);
@@ -1487,8 +1671,8 @@ function renderTrainList() {
     div.innerHTML = `
       <div class="tr-top">
         <div style="display:flex;align-items:center;gap:5px;">
-          <span class="tr-badge ${trainBadgeCls(tr.type)}">${esc(tr.type)} #${esc(tr.no)}</span>
-          <span style="font-size:10.5px;color:#94a3b8;">${tr.dir === "down" ? "하행↓" : "상행↑"}</span>
+          <span class="tr-badge ${trainBadgeCls(tr.type)}">${trainLogoHtml(tr.type)}<span>#${esc(tr.no)}</span></span>
+          ${dirBoxHtml(tr.dir)}
         </div>
         <span class="tr-time">${fmtMin(tr.stops[0][1])}→${fmtMin(tr.stops[tr.stops.length-1][1])}</span>
       </div>
@@ -1542,7 +1726,7 @@ function updateActiveTrains() {
       const el = document.createElement("div");
       el.className = "train-marker";
       el.style.background = trainColor(tr.type);
-      el.textContent = `${tr.dir === "down" ? "▼" : "▲"}${tr.no}`;
+      el.innerHTML = `${trainLogoHtml(tr.type)}<span>${tr.dir === "down" ? "▼" : "▲"}${esc(tr.no)}</span>`;
       el.addEventListener("click", ev => {
         ev.stopPropagation();
         state.selectedTrainKey = key;
@@ -1550,10 +1734,13 @@ function updateActiveTrains() {
         const stopsHtml = tr.stops.map(s => `<span style="margin-right:6px;">${esc(s[0])} <b>${fmtMin(s[1])}</b></span>`).join("");
         new maplibregl.Popup({ offset: 14 }).setLngLat(p2.lngLat).setHTML(`
           <div style="min-width:210px;max-width:270px;">
-            <div style="font-weight:800;font-size:13px;margin-bottom:3px;">🚆 ${esc(tr.type)} #${esc(tr.no)} (${tr.dir === "down" ? "하행" : "상행"})</div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:13px;margin-bottom:4px;">
+              <span class="tr-badge ${trainBadgeCls(tr.type)}">${trainLogoHtml(tr.type)}<span>${esc(tr.type)} #${esc(tr.no)}</span></span>${dirBoxHtml(tr.dir)}
+            </div>
             <div style="color:#7dd3fc;font-size:11px;margin-bottom:5px;">${esc(p2.from)} → ${esc(p2.to)} (다음역 ${fmtMin(p2.nextTime)})</div>
             ${tr.note ? `<div style="font-size:10.5px;color:#fde68a;margin-bottom:5px;">📌 ${esc(tr.note)}</div>` : ""}
-            <div style="font-size:10.5px;color:#cbd5e1;line-height:1.5;max-height:90px;overflow-y:auto;">${stopsHtml}</div>
+            <div style="font-size:10.5px;color:#cbd5e1;line-height:1.5;max-height:90px;overflow-y:auto;margin-bottom:6px;">${stopsHtml}</div>
+            <a class="live-korail-btn" href="https://gis.korail.com/korailTalk/entrance?route=main" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center;">📡 코레일 실시간 열차위치 확인 ↗</a>
           </div>`).addTo(map);
         updateActiveTrains();
         renderTrainList();
@@ -1597,6 +1784,8 @@ function updateSunsetMarker() {
  * ===================================================================== */
 function renderSunCompass() {
   const card = document.getElementById("sunCard");
+  sunLabelMarkers.forEach(m => m.remove());
+  sunLabelMarkers.length = 0;
   if (!state.sun.active) {
     card.classList.remove("show");
     if (sunMarker) { sunMarker.remove(); sunMarker = null; }
@@ -1652,7 +1841,21 @@ function renderSunCompass() {
   lbls.push({ type: "Feature", properties: { t: `${up ? "☀️" : "🌙"} ${fmtMin(simM)} (${nowP.elev.toFixed(1)}°)`, c: bCol }, geometry: { type: "Point", coordinates: tip } });
 
   map.getSource("sun-src").setData({ type: "FeatureCollection", features: feats });
-  map.getSource("sun-lbl-src").setData({ type: "FeatureCollection", features: lbls });
+  map.getSource("sun-lbl-src").setData({ type: "FeatureCollection", features: [] });
+
+  // Render crisp high-contrast HTML DOM Letterboxes for Sun Times & Cardinals (100% immune to PBF font issues!)
+  const addSunBox = (lngLat, text, cls) => {
+    const el = document.createElement("div");
+    el.className = "sun-lbox " + (cls || "");
+    el.textContent = text;
+    sunLabelMarkers.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(lngLat).addTo(map));
+  };
+  [{a:0,t:"N"},{a:90,t:"E"},{a:180,t:"S"},{a:270,t:"W"}].forEach(c => {
+    addSunBox(destPoint(lat, lng, c.a, radM * 1.13), c.t, "cardinal");
+  });
+  if (riseP) addSunBox(destPoint(lat, lng, riseP.az, radM * 1.10), `🌅 일출 ${fmtMin(st.sunrise)}`, "rise");
+  if (setP) addSunBox(destPoint(lat, lng, setP.az, radM * 1.10), `🌇 일몰 ${fmtMin(st.sunset)}`, "set");
+  addSunBox(destPoint(lat, lng, nowP.az, radM * 1.24), `${up ? "☀️" : "🌙"} ${fmtMin(simM)} (${nowP.elev.toFixed(1)}°)`, up ? "" : "night");
 
   if (!sunMarker) {
     const el = document.createElement("div"); el.className = "sun-handle";
@@ -2104,8 +2307,8 @@ function renderRightPanel() {
       div.innerHTML = `
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="font-family:monospace;font-weight:900;color:#7dd3fc;font-size:12.5px;">${fmtMin(r.time)}</span>
-          <span class="tr-badge ${trainBadgeCls(r.tr.type)}">${esc(r.tr.type)} #${esc(r.tr.no)}</span>
-          <span style="font-size:10.5px;color:#94a3b8;">${r.tr.dir === "down" ? "하행" : "상행"}</span>
+          <span class="tr-badge ${trainBadgeCls(r.tr.type)}">${trainLogoHtml(r.tr.type)}<span>#${esc(r.tr.no)}</span></span>
+          ${dirBoxHtml(r.tr.dir)}
         </div>
         <span class="light-tag ${lcls}">☀${r.elev.toFixed(0)}° ${compass8(r.az)}</span>`;
       div.addEventListener("click", () => {
@@ -2141,13 +2344,14 @@ function exportStationSpottingPng() {
     const x = col === 0 ? 40 : 552;
     const ry = y + (i % 21) * 74;
     ctx.fillStyle = "#111827"; ctx.fillRect(x, ry, 488, 62);
-    ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 26px monospace"; ctx.fillText(fmtMin(r.time), x + 14, ry + 40);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 22px sans-serif"; ctx.fillText(`${r.tr.type} #${r.tr.no} (${r.tr.dir==="down"?"하":"상"})`, x + 112, ry + 40);
+    ctx.fillStyle = trainColor(r.tr.type); ctx.fillRect(x, ry, 8, 62);
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 25px monospace"; ctx.fillText(fmtMin(r.time), x + 18, ry + 40);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 21px sans-serif"; ctx.fillText(`${trainLogoMeta(r.tr.type).short} #${r.tr.no} (${r.tr.dir==="down"?"하":"상"})`, x + 116, ry + 40);
     ctx.fillStyle = r.elev >= 3.5 ? "#93c5fd" : (r.elev >= -2.5 ? "#fde68a" : "#c4b5fd");
     ctx.font = "bold 20px monospace"; ctx.fillText(`☀${r.elev.toFixed(0)}° ${compass8(r.az)}`, x + 365, ry + 40);
   });
   ctx.fillStyle = "#64748b"; ctx.font = "20px sans-serif";
-  ctx.fillText("KNR Spotting Map v1.0 · Offline Pocket Timetable", 40, 1890);
+  ctx.fillText("KNR Spotting Map v1.1 · Offline Pocket Timetable", 40, 1890);
   const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `knr_${s.name}_${state.date}.png`; a.click();
 }
 
@@ -2177,17 +2381,20 @@ async function syncSupabase() {
       fetch(`${SB_CFG.url}/rest/v1/memos?select=id,line_id,station_id,author,title,text,url,img_url,tags,created_at&order=created_at.desc&limit=500`, { headers: sbHeaders() }),
       fetch(`${SB_CFG.url}/rest/v1/pins?select=id,line_id,lat,lng,author,title,note,tags,created_at&order=created_at.desc&limit=500`, { headers: sbHeaders() })
     ]);
-    if (!mRes.ok || !pRes.ok) throw new Error("HTTP " + mRes.status);
+    if (!mRes.ok || !pRes.ok) {
+      const code = !mRes.ok ? `memos ${mRes.status}` : `pins ${pRes.status}`;
+      throw new Error(code);
+    }
     state.memos = await mRes.json();
     state.pins = await pRes.json();
     state.cloudOnline = true;
     safeSet(localStorage, STORE.memos, JSON.stringify(state.memos));
     safeSet(localStorage, STORE.pins, JSON.stringify(state.pins));
     setCloudUi("ok", `☁️ Supabase 실시간 연동 (메모 ${state.memos.length} · 핀 ${state.pins.length})`);
-  } catch {
+  } catch (err) {
     state.cloudOnline = false;
     try { state.memos = JSON.parse(safeGet(localStorage, STORE.memos) || "[]"); state.pins = JSON.parse(safeGet(localStorage, STORE.pins) || "[]"); } catch {}
-    setCloudUi("off", "📴 오프라인 캐시 모드");
+    setCloudUi("off", `📴 오프라인 캐시 (${err && err.message ? err.message : "네트워크"})`);
   }
   renderMemos(); renderCustomPins();
 }
@@ -2300,9 +2507,9 @@ function initApp() {
   if (state.inited) return;
   state.inited = true;
 
+  document.getElementById("baseMapSelect").value = state.baseMap;
   if (!VWORLD_KEY) {
     document.getElementById("vworldBanner").classList.add("show");
-    document.getElementById("baseMapSelect").value = "osm";
   }
   document.getElementById("datePicker").value = state.date;
   updateDateBadge();
@@ -2322,6 +2529,15 @@ function initApp() {
     updateScaleHud();
     loadLinePack("gyeongbu");
     syncSupabase();
+    // Auto-upgrade to V-World Base ONLY if browser CORS check succeeds; otherwise keep crisp OSM visible!
+    if (VWORLD_KEY) {
+      probeVworldCors().then(ok => {
+        if (ok) {
+          document.getElementById("baseMapSelect").value = "vworld_base";
+          switchBaseMap("vworld_base");
+        }
+      });
+    }
   });
 
   map.on("moveend", () => {
@@ -2406,6 +2622,26 @@ setInterval(() => {
 }, 1000);
 
 document.getElementById("linePackSelect").addEventListener("change", e => loadLinePack(e.target.value));
+function openDatePicker() {
+  const inp = document.getElementById("datePicker");
+  if (!inp) return;
+  try {
+    if (typeof inp.showPicker === "function") { inp.showPicker(); return; }
+  } catch {}
+  inp.focus();
+  inp.click();
+}
+document.getElementById("datePillWrap").addEventListener("click", e => {
+  e.preventDefault();
+  openDatePicker();
+});
+document.getElementById("datePillWrap").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDatePicker(); }
+});
+document.getElementById("datePicker").addEventListener("click", e => {
+  e.stopPropagation();
+  openDatePicker();
+});
 document.getElementById("datePicker").addEventListener("change", e => {
   if (!e.target.value) return;
   state.date = e.target.value;

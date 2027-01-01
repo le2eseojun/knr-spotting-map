@@ -1,6 +1,6 @@
-/* KNR Spotting Map — PWA Service Worker v1.0.0 */
-const SHELL_CACHE = "knr-shell-v1.0.0";
-const DATA_CACHE = "knr-data-v1.0.0";
+/* KNR Spotting Map — PWA Service Worker v1.1 */
+const SHELL_CACHE = "knr-shell-v1.1";
+const DATA_CACHE = "knr-data-v1.1";
 
 const SHELL_ASSETS = [
   "./",
@@ -36,7 +36,7 @@ self.addEventListener("fetch", event => {
   // Never cache Supabase, admin, live map tiles, or DEM tiles
   if (url.hostname.endsWith(".supabase.co")) return;
   if (url.pathname.endsWith("/admin.html")) return;
-  if (url.hostname === "api.vworld.kr" || url.hostname === "s3.amazonaws.com" || url.hostname === "tiles.openfreemap.org" || url.hostname === "tile.openstreetmap.org") return;
+  if (url.hostname === "api.vworld.kr" || url.hostname === "s3.amazonaws.com" || url.hostname === "tiles.openfreemap.org" || url.hostname === "tile.openstreetmap.org" || url.hostname === "server.arcgisonline.com" || url.hostname.endsWith(".basemaps.cartocdn.com") || url.hostname.endsWith(".opentopomap.org")) return;
 
   // Line pack data (tracks & timetables): Stale-while-revalidate
   if (url.pathname.includes("/data/")) {
