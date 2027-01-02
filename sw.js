@@ -1,12 +1,14 @@
-/* KNR Spotting Map — PWA Service Worker v1.1 */
-const SHELL_CACHE = "knr-shell-v1.1";
-const DATA_CACHE = "knr-data-v1.1";
+/* KNR Spotting Map — PWA Service Worker v1.2 */
+const SHELL_CACHE = "knr-shell-v1.2";
+const DATA_CACHE = "knr-data-v1.2";
 
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./config.js",
   "./manifest.webmanifest",
+  "./terms.html",
+  "./privacy.html",
   "./icon.png",
   "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css",
   "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"

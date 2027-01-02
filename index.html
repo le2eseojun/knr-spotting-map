@@ -11,10 +11,13 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai" />
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-<meta name="referrer" content="no-referrer-when-downgrade" />
-<title>KNR Spotting Map — 한국철도 출사 · 광선 · 고도 · 시각표 뷰어 v1.1</title>
+<meta name="Yeti" content="noindex, nofollow, noarchive, nosnippet" />
+<meta name="GPTBot" content="noindex, nofollow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com blob:; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://*.basemaps.cartocdn.com https://*.tile.opentopomap.org https://api.vworld.kr https://s3.amazonaws.com https://*.supabase.co; connect-src 'self' data: blob: https://*.supabase.co https://tiles.openfreemap.org https://tile.openstreetmap.org https://server.arcgisonline.com https://*.basemaps.cartocdn.com https://*.tile.opentopomap.org https://api.vworld.kr https://s3.amazonaws.com; font-src 'self' data: https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<title>KNR Spotting Map — 한국철도 출사 · 광선 · 고도 · 시각표 뷰어 v1.2</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="./config.js"></script>
@@ -516,11 +519,42 @@
     .clock-time { font-size: 13.5px; }
     .sim-bar .desktop-only { display: none; }
   }
+
+  /* v1.2 Train Checkbox Filter & Mobile Readability Polish */
+  .tr-pick-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid #1e293b;
+    font-size: 10.5px; color: #cbd5e1;
+  }
+  .tr-chk {
+    width: 14px; height: 14px; accent-color: #38bdf8; cursor: pointer; flex-shrink: 0;
+  }
+  .tr-card.unchecked { opacity: 0.45; }
+  .legal-links {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid #334155;
+  }
+  .legal-links a {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+    border-radius: 6px; background: #0f172a; border: 1px solid #334155;
+    color: #7dd3fc; font-size: 11.5px; font-weight: 700; text-decoration: none;
+  }
+  .legal-links a:hover { border-color: #38bdf8; background: #1e293b; }
+  @media (max-width: 960px) {
+    .header { padding: 6px 10px; gap: 6px; }
+    .brand h1 { font-size: 13.5px; }
+    .header-controls { gap: 5px; }
+    .hdr-sel.line-sel { max-width: 152px; font-size: 11px; padding: 4px 6px; }
+    .live-korail-btn { padding: 3px 6px; font-size: 10.5px; }
+    .scale-hud { width: 184px; top: 8px; right: 8px; }
+    .scale-hud.collapsed .hud-body { display: none; }
+    .sim-bar { padding: 6px 10px; gap: 8px; }
+  }
+
 </style>
 </head>
 <body>
 
-<!-- Password Access Gate (Default: 1124) -->
+<!-- Password Access Gate -->
 <div class="access-gate" id="accessGate" role="dialog" aria-modal="true">
   <div class="gate-card">
     <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -528,7 +562,7 @@
         <span class="knr-badge">KNR</span>
         <span style="font-size:11px;font-weight:800;color:#7dd3fc;">PRIVATE ACCESS</span>
       </div>
-      <span style="font-size:10.5px;color:#64748b;">MapLibre GL JS v1.1</span>
+      <span style="font-size:10.5px;color:#64748b;">MapLibre GL JS v1.2</span>
     </div>
     <div>
       <h2 style="font-size:16px;font-weight:800;color:#f8fafc;">🔒 한국철도 스포팅 뷰어 접속 잠금</h2>
@@ -555,7 +589,7 @@
           <input type="checkbox" id="gateAgreeTerms" />
           <span>이용약관 및 현장 안전 수칙에 동의합니다.</span>
         </label>
-        <button type="button" class="mini-btn" id="btnGateViewTerms">📜 약관 보기</button>
+        <div style="display:flex;gap:4px;"><button type="button" class="mini-btn" id="btnGateViewTerms">📜 요약</button><a class="mini-btn" href="./terms.html" target="_blank" rel="noopener noreferrer">약관↗</a><a class="mini-btn" href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보↗</a></div>
       </div>
       <button class="gate-btn" type="submit" id="btnGateUnlock">🔓 입장하기</button>
       <div style="font-size:11.5px;color:#f87171;min-height:16px;font-weight:700;" id="gateErr"></div>
@@ -575,24 +609,28 @@
       <span class="knr-badge">KNR</span>
       <div class="title-wrap">
         <h1>한국철도 스포팅 가이드</h1>
-        <div class="sub">v1.1 · 12개 노선팩 · MapLibre 3D · OSM 노선벡터 · NOAA 광선 · Terrarium 고도</div>
+        <div class="sub">v1.2 · 16개 노선팩 · 전 노선 상시 표기 · MapLibre 3D · NOAA 광선</div>
       </div>
     </div>
 
     <div class="header-controls">
-      <!-- Line Pack Selector (12 Lines Pack v1.1) -->
+      <!-- Line Pack Selector (16 Lines Pack v1.2) -->
       <select class="hdr-sel line-sel" id="linePackSelect" aria-label="노선 팩 선택">
         <optgroup label="🚄 고속선 (KTX)">
           <option value="gyeongbu_hsr">🚄 경부고속선 (KTX · 248편)</option>
           <option value="honam_hsr">🚄 호남고속선 (KTX · 124편)</option>
         </optgroup>
-        <optgroup label="🚆 주요 간선 (일반·준고속)">
+        <optgroup label="🚆 주요 간선 (일반·준고속 · 11개 노선)">
           <option value="gyeongbu" selected>🚆 경부선 (일반선 · 118편)</option>
           <option value="honam">🚆 호남선 (일반선 · 66편)</option>
+          <option value="jeolla">🚆 전라선 (일반·KTX · 86편)</option>
           <option value="janghang">🚆 장항선 (일반선 · 37편)</option>
+          <option value="jungang">🚆 중앙선 (일반·KTX-이음 · 48편)</option>
           <option value="gyeongjeon">🚆 경전선 (일반·KTX · 81편)</option>
           <option value="donghae">🚆 동해선 (일반·KTX · 101편)</option>
           <option value="daegu">🚆 대구선 (동대구~포항 · 46편)</option>
+          <option value="taebaek">🛤 태백선 (제천~동해 · 12편)</option>
+          <option value="yeongdong">🛤 영동선 (강릉~영주 · 23편)</option>
           <option value="gyeongbuk">🛤 경북선 (김천~영주 · 10편)</option>
         </optgroup>
         <optgroup label="⚡ 광역전철 (선로·역 · API 연동 예정)">
@@ -668,6 +706,13 @@
           <button type="button" class="chip active" data-type="무궁화">무궁화</button>
           <button type="button" class="chip active" data-type="화물">화물</button>
         </div>
+        <div class="tr-pick-bar">
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;" title="체크 해제된 열차는 지도 시뮬레이션에서 숨깁니다">
+            <input type="checkbox" class="tr-chk" id="chkAllTrains" checked />
+            <span>열차 개별 선택</span>
+          </label>
+          <span id="trainPickSummary" style="color:#7dd3fc;font-weight:700;">전체 표시</span>
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:10.5px;color:#94a3b8;">
           <span id="trainCountLabel">표시 열차 0편</span>
           <label class="mini-btn" style="cursor:pointer;" title="화물 JSON/CSV 로컬 추가">
@@ -710,6 +755,10 @@
             <span>축척 고정 (Auto-Lock)</span>
             <input type="checkbox" id="chkAutoLock" />
           </label>
+          <label class="hud-row" title="16개 전국 노선 벡터(all_tracks.geojson)를 배경에 상시 표기합니다">
+            <span>🗺 전 노선 상시 표기 (16선)</span>
+            <input type="checkbox" id="chkAllTracks" checked />
+          </label>
           <div class="hud-btns">
             <button type="button" class="hud-btn" id="btnTerrain3d">⛰ 3D 지형</button>
             <button type="button" class="hud-btn" id="btnResetNorth">🧭 정북/2D</button>
@@ -729,6 +778,7 @@
         <div class="leg-row"><span class="leg-sw" id="legMainSw" style="background:#38bdf8;"></span><span>지상 본선 (촬영 가능)</span></div>
         <div class="leg-row"><span class="leg-sw" style="background:#f59e0b;"></span><span>교량 / 철교 (포인트 후보)</span></div>
         <div class="leg-row"><span class="leg-sw" style="background:#64748b;border-top:2px dashed #cbd5e1;height:0;"></span><span>터널 구간 (촬영 불가)</span></div>
+        <div class="leg-row"><span class="leg-sw" style="background:#94a3b8;opacity:0.6;"></span><span>타 노선 상시 표기 (16개 노선망)</span></div>
       </div>
 
       <!-- Tool Card 1: Sun Position + Terrain Horizon (Mountain Shadow) -->
@@ -986,7 +1036,7 @@
     <div class="modal-head"><h3>ⓘ 이용약관 · 안전 수칙 · 정보</h3><button type="button" class="icon-btn" data-close="infoModal">✕</button></div>
     <div class="modal-body" id="infoModalBody">
       <div style="background:#1e293b;padding:10px 12px;border-radius:8px;border:1px solid #334155;margin-bottom:10px;">
-        <div style="font-weight:800;color:#38bdf8;margin-bottom:4px;">제작자 및 출처 (KNR Spotting Map v1.1)</div>
+        <div style="font-weight:800;color:#38bdf8;margin-bottom:4px;">제작자 및 출처 (KNR Spotting Map v1.2 · 16개 노선팩)</div>
         <div><strong>제작자:</strong> 이서준 (@le2eseojun) · <a href="mailto:seojunlee@chungbuk.ac.kr">seojunlee@chungbuk.ac.kr</a></div>
         <div><strong>지도·데이터:</strong> 국토교통부 브이월드(V-World), OpenStreetMap (ODbL), OpenFreeMap, AWS Terrarium DEM, 코레일 공개 시각표(2026.11.01 기준)</div>
       </div>
@@ -994,13 +1044,18 @@
       <p style="margin-bottom:8px;"><strong>2. 현장 안전 및 철도안전법 준수:</strong> 선로 부지 및 철도보호지구 무단 침입, 위험한 건널목·교량 촬영, 불법 주정차는 엄격히 금지됩니다. 모든 현장 이동과 촬영의 안전 및 법적 책임은 이용자 본인에게 있습니다.</p>
       <p style="margin-bottom:8px;"><strong>3. 고도·건물 그림자 안내:</strong> 지형 고도는 AWS Terrarium DEM(약 30m 해상도), 대도심 건물 그림자는 OpenFreeMap 오픈 건물 데이터를 기반으로 계산되며, 일부 신축·미등록 건물이나 수목 차폐는 실제와 다를 수 있습니다.</p>
       <p><strong>4. 개인정보 및 위치정보:</strong> 등록된 메모·사진·핀은 Supabase 클라우드(<code>knr-photos</code>)에 저장되며, GPS 내 위치 기능은 버튼 클릭 시 브라우저 내에서만 계산되어 외부 서버로 전송되지 않습니다.</p>
+      <div class="legal-links">
+        <a href="./terms.html" target="_blank" rel="noopener noreferrer">📜 정식 이용약관 · 안전 수칙 ↗</a>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer">🔒 개인정보처리방침 ↗</a>
+        <a href="./admin.html" target="_blank" rel="noopener noreferrer">🛡 관리자 센터 ↗</a>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
 /* =====================================================================
- *  CONFIG & ACCESS GATE (Default Password: 1124)
+ *  CONFIG & ACCESS GATE
  * ===================================================================== */
 const CFG = window.KNR_CONFIG || {};
 const VWORLD_KEY = (CFG.vworldKey && !CFG.vworldKey.includes("YOUR_")) ? CFG.vworldKey.trim() : "";
@@ -1026,6 +1081,22 @@ const STORE = {
 
 const DEG = Math.PI / 180, RAD = 180 / Math.PI;
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const safeHttpUrl = u => {
+  try {
+    const s = String(u || "").trim();
+    if (!s) return "";
+    const parsed = new URL(s);
+    return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "";
+  } catch { return ""; }
+};
+const safeImgUrl = u => {
+  try {
+    const s = String(u || "").trim();
+    if (!s) return "";
+    const parsed = new URL(s);
+    return parsed.protocol === "https:" ? parsed.href : "";
+  } catch { return ""; }
+};
 const safeGet = (st, k) => { try { return st.getItem(k); } catch { return null; } };
 const safeSet = (st, k, v) => { try { st.setItem(k, v); return true; } catch { return false; } };
 const safeDel = (st, k) => { try { st.removeItem(k); } catch {} };
@@ -1194,6 +1265,9 @@ const state = {
   types: new Set(["KTX", "ITX-새마을", "ITX-마음", "무궁화", "화물"]),
   search: "",
   selectedTrainKey: null,
+  hiddenTrains: new Set(),
+  showAllTracks: true,
+  allTracksData: null,
   selectedStation: null,
   baseMap: "osm",
   targetScale: 50000,
@@ -1253,9 +1327,16 @@ function applyScale(scale, center) {
   document.getElementById("btnScale50k").classList.toggle("active", scale === 50000);
   document.getElementById("btnScale100k").classList.toggle("active", scale === 100000);
 }
+function formatCleanScale(sc) {
+  if (sc >= 100000) return Math.round(sc / 5000) * 5000;
+  if (sc >= 10000) return Math.round(sc / 1000) * 1000;
+  if (sc >= 2000) return Math.round(sc / 500) * 500;
+  return Math.max(100, Math.round(sc / 100) * 100);
+}
 function updateScaleHud() {
   const sc = currentPhysicalScale();
-  document.getElementById("scaleReadout").textContent = `1 : ${sc.toLocaleString()}`;
+  const cleanSc = formatCleanScale(sc);
+  document.getElementById("scaleReadout").textContent = `1 : ${cleanSc.toLocaleString()}`;
   const b = document.getElementById("scaleStatus");
   if (Math.abs(sc - 50000) / 50000 < 0.04) { b.textContent = "1:50k ✓"; b.className = "scale-status"; }
   else if (Math.abs(sc - 100000) / 100000 < 0.04) { b.textContent = "1:100k ✓"; b.className = "scale-status"; }
@@ -1271,6 +1352,7 @@ function buildMapStyle(baseType) {
     carto_dark: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png", "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"], tileSize: 256, maxzoom: 19, attribution: "© CARTO · OSM" },
     terrarium: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], tileSize: 256, encoding: "terrarium", maxzoom: 15 },
     ofm: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
+    "track-all": { type: "geojson", data: state.allTracksData || { type: "FeatureCollection", features: [] } },
     "track-bg": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     "track-main": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     "stations-src": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
@@ -1318,10 +1400,20 @@ function buildMapStyle(baseType) {
       "fill-extrusion-opacity": 0.72
     }
   });
+  // All 16 lines always-on national railway network layer (v1.2)
+  layers.push({
+    id: "track-all-line", type: "line", source: "track-all",
+    layout: { visibility: state.showAllTracks ? "visible" : "none" },
+    paint: {
+      "line-color": ["coalesce", ["get", "c"], "#64748b"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.4, 10, 2.2, 14, 3.0],
+      "line-opacity": 0.48
+    }
+  });
   // Background shared track (e.g., Gyeongbu north segment when viewing Honam)
   layers.push({
     id: "track-bg-line", type: "line", source: "track-bg",
-    paint: { "line-color": "#64748b", "line-width": 2.5, "line-opacity": 0.55 }
+    paint: { "line-color": "#94a3b8", "line-width": 2.5, "line-opacity": 0.55 }
   });
   // Active Line Tracks: Tunnel (dashed), Surface (solid), Bridge (amber glow + main)
   layers.push(
@@ -1436,11 +1528,37 @@ async function switchBaseMap(type) {
  * ===================================================================== */
 const MAJOR_STATIONS = new Set(["행신","서울","용산","영등포","광명","수서","동탄","평택지제","수원","평택","천안","천안아산","오송","조치원","대전","서대전","공주","김천","김천구미","구미","서대구","대구","동대구","경주","울산","밀양","구포","부산","부전","태화강","포항","영덕","울진","삼척","동해","강릉","영천","점촌","상주","영주","아산","온양온천","홍성","대천","장항","군산","익산","정읍","광주송정","광주","나주","목포","삼랑진","창원중앙","마산","진주","순천","보성","상봉","평내호평","가평","남춘천","춘천","디지털미디어시티","대곡","일산","문산","청량리","광운대","창동","의정부","동두천","연천"]);
 
+
+async function ensureAllTracksLoaded() {
+  if (state.allTracksData) {
+    if (map && map.getSource("track-all")) {
+      map.getSource("track-all").setData(state.allTracksData);
+      if (map.getLayer("track-all-line")) {
+        map.setLayoutProperty("track-all-line", "visibility", state.showAllTracks ? "visible" : "none");
+      }
+    }
+    return;
+  }
+  try {
+    const res = await fetch("./data/tracks/all_tracks.geojson");
+    if (!res.ok) return;
+    state.allTracksData = await res.json();
+    if (map && map.getSource("track-all")) {
+      map.getSource("track-all").setData(state.allTracksData);
+      if (map.getLayer("track-all-line")) {
+        map.setLayoutProperty("track-all-line", "visibility", state.showAllTracks ? "visible" : "none");
+      }
+    }
+  } catch (e) { console.warn("all_tracks load skipped:", e); }
+}
+
 async function loadLinePack(lineId) {
   state.lineId = lineId;
   state.selectedStation = null;
   state.selectedTrainKey = null;
+  state.hiddenTrains.clear();
   state.freightTrains = [];
+  ensureAllTracksLoaded();
   clearTrainMarkers();
 
   try {
@@ -1645,9 +1763,21 @@ function clearTrainMarkers() {
   trainMarkers.clear();
 }
 
+
+function updateTrainPickUi(list) {
+  const sumEl = document.getElementById("trainPickSummary");
+  const allChk = document.getElementById("chkAllTrains");
+  if (!sumEl || !allChk) return;
+  const visible = list.filter(tr => !state.hiddenTrains.has(`${tr.dir}_${tr.no}`)).length;
+  sumEl.textContent = visible === list.length ? `전체 표시 (${list.length})` : `${visible}/${list.length}편 선택`;
+  allChk.checked = list.length > 0 && visible === list.length;
+  allChk.indeterminate = visible > 0 && visible < list.length;
+}
+
 function renderTrainList() {
   const list = getFilteredTrains();
   document.getElementById("trainCountLabel").textContent = `표시 열차 ${list.length}편 (${state.freightTrains.length ? "화물 "+state.freightTrains.length+"편 포함" : "여객 정기"})`;
+  updateTrainPickUi(list);
   const el = document.getElementById("trainList");
   el.innerHTML = "";
   if (!list.length) {
@@ -1666,11 +1796,13 @@ function renderTrainList() {
   list.forEach(tr => {
     const key = `${tr.dir}_${tr.no}`;
     const running = simM >= tr.stops[0][1] && simM <= tr.stops[tr.stops.length - 1][1];
+    const checked = !state.hiddenTrains.has(key);
     const div = document.createElement("div");
-    div.className = "tr-card" + (running ? " running" : "") + (state.selectedTrainKey === key ? " active" : "");
+    div.className = "tr-card" + (running ? " running" : "") + (state.selectedTrainKey === key ? " active" : "") + (!checked ? " unchecked" : "");
     div.innerHTML = `
       <div class="tr-top">
         <div style="display:flex;align-items:center;gap:5px;">
+          <input type="checkbox" class="tr-chk" data-tr-key="${esc(key)}" ${checked ? "checked" : ""} aria-label="열차 #${esc(tr.no)} 지도 표시" />
           <span class="tr-badge ${trainBadgeCls(tr.type)}">${trainLogoHtml(tr.type)}<span>#${esc(tr.no)}</span></span>
           ${dirBoxHtml(tr.dir)}
         </div>
@@ -1680,6 +1812,17 @@ function renderTrainList() {
         <span>${esc(tr.stops[0][0])} → ${esc(tr.stops[tr.stops.length-1][0])} (${tr.stops.length}역)</span>
         <span>${running ? "🟢 운행중" : (tr.note ? esc(tr.note.slice(0,14)) : "")}</span>
       </div>`;
+    const chkEl = div.querySelector(".tr-chk");
+    if (chkEl) {
+      chkEl.addEventListener("click", ev => ev.stopPropagation());
+      chkEl.addEventListener("change", () => {
+        if (chkEl.checked) state.hiddenTrains.delete(key);
+        else state.hiddenTrains.add(key);
+        div.classList.toggle("unchecked", !chkEl.checked);
+        updateTrainPickUi(list);
+        updateActiveTrains();
+      });
+    }
     div.addEventListener("click", () => {
       state.selectedTrainKey = key;
       // Jump sim time into train's active window if outside
@@ -1714,6 +1857,10 @@ function updateActiveTrains() {
 
   list.forEach(tr => {
     const key = `${tr.dir}_${tr.no}`;
+    if (state.hiddenTrains.has(key)) {
+      if (trainMarkers.has(key)) { trainMarkers.get(key).remove(); trainMarkers.delete(key); }
+      return;
+    }
     const pos = trainPositionAt(tr, simM);
     if (!pos) {
       if (trainMarkers.has(key)) { trainMarkers.get(key).remove(); trainMarkers.delete(key); }
@@ -2351,7 +2498,7 @@ function exportStationSpottingPng() {
     ctx.font = "bold 20px monospace"; ctx.fillText(`☀${r.elev.toFixed(0)}° ${compass8(r.az)}`, x + 365, ry + 40);
   });
   ctx.fillStyle = "#64748b"; ctx.font = "20px sans-serif";
-  ctx.fillText("KNR Spotting Map v1.1 · Offline Pocket Timetable", 40, 1890);
+  ctx.fillText("KNR Spotting Map v1.2 · Offline Pocket Timetable", 40, 1890);
   const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `knr_${s.name}_${state.date}.png`; a.click();
 }
 
@@ -2441,9 +2588,9 @@ function renderMemos() {
       <div style="font-size:12.5px;font-weight:800;margin-bottom:3px;">${esc(m.title)}</div>
       ${m.tags ? `<div style="font-size:10px;color:#6ee7b7;margin-bottom:4px;">${esc(m.tags)}</div>` : ""}
       <div style="font-size:11.5px;color:#cbd5e1;white-space:pre-wrap;line-height:1.45;">${esc(m.text)}</div>
-      ${m.img_url ? `<img class="memo-img" src="${esc(m.img_url)}" alt="spot photo" />` : ""}
+      ${safeImgUrl(m.img_url) ? `<img class="memo-img" src="${esc(safeImgUrl(m.img_url))}" alt="spot photo" referrerpolicy="no-referrer" />` : ""}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:6px;border-top:1px solid #2c3b52;">
-        <div>${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" class="mini-btn">🔗 작례 ↗</a>` : ""}</div>
+        <div>${safeHttpUrl(m.url) ? `<a href="${esc(safeHttpUrl(m.url))}" target="_blank" rel="noopener noreferrer" class="mini-btn">🔗 작례 ↗</a>` : ""}</div>
         <button type="button" class="mini-btn danger" data-del-memo="${esc(m.id)}">🗑 삭제</button>
       </div>`;
     el.appendChild(card);
@@ -2650,7 +2797,33 @@ document.getElementById("datePicker").addEventListener("change", e => {
 document.getElementById("baseMapSelect").addEventListener("change", e => switchBaseMap(e.target.value));
 document.getElementById("btnScale50k").addEventListener("click", () => applyScale(50000));
 document.getElementById("btnScale100k").addEventListener("click", () => applyScale(100000));
-document.getElementById("chkAutoLock").addEventListener("change", e => { state.autoLock = e.target.checked; });
+  const chkAllTracksEl = document.getElementById("chkAllTracks");
+  if (chkAllTracksEl) {
+    chkAllTracksEl.addEventListener("change", () => {
+      state.showAllTracks = chkAllTracksEl.checked;
+      if (map && map.getLayer("track-all-line")) {
+        map.setLayoutProperty("track-all-line", "visibility", state.showAllTracks ? "visible" : "none");
+      }
+    });
+  }
+  const chkAllTrainsEl = document.getElementById("chkAllTrains");
+  if (chkAllTrainsEl) {
+    chkAllTrainsEl.addEventListener("change", () => {
+      const list = getFilteredTrains();
+      if (chkAllTrainsEl.checked) {
+        list.forEach(tr => state.hiddenTrains.delete(`${tr.dir}_${tr.no}`));
+      } else {
+        list.forEach(tr => state.hiddenTrains.add(`${tr.dir}_${tr.no}`));
+      }
+      renderTrainList();
+      updateActiveTrains();
+    });
+  }
+  if (window.innerWidth <= 960) {
+    const hud = document.getElementById("scaleHud");
+    if (hud) hud.classList.add("collapsed");
+  }
+  document.getElementById("chkAutoLock").addEventListener("change", e => { state.autoLock = e.target.checked; });
 document.getElementById("btnHudToggle").addEventListener("click", () => {
   const h = document.getElementById("scaleHud"); h.classList.toggle("collapsed");
   document.getElementById("btnHudToggle").textContent = h.classList.contains("collapsed") ? "▸" : "▾";
@@ -2840,7 +3013,7 @@ document.getElementById("memoForm").addEventListener("submit", async e => {
         author: document.getElementById("memoAuthor").value.trim(),
         title: document.getElementById("memoTitle").value.trim(),
         text: document.getElementById("memoText").value.trim(),
-        url: document.getElementById("memoUrl").value.trim(),
+        url: safeHttpUrl(document.getElementById("memoUrl").value.trim()),
         img_url: imgUrl,
         tags: Array.from(state.memoTags).map(x => "#" + x).join(" "),
         pass_salt: salt, pass_hash: hash
@@ -2888,7 +3061,7 @@ document.getElementById("feedbackForm").addEventListener("submit", async e => {
       author: document.getElementById("fbAuthor").value.trim() || "익명",
       contact: document.getElementById("fbContact").value.trim(),
       message: document.getElementById("fbMessage").value.trim(),
-      app_meta: `KNR v1.0 · ${state.lineId} · ${window.innerWidth}x${window.innerHeight}`
+      app_meta: `KNR v1.2 · ${state.lineId} · ${window.innerWidth}x${window.innerHeight}`
     })
   });
   if (res.ok) { msg.style.color = "#34d399"; msg.textContent = "✅ 소중한 피드백이 전달되었습니다!"; e.target.reset(); }
@@ -2930,7 +3103,7 @@ document.getElementById("mobBackdrop").addEventListener("click", () => setMobile
 document.getElementById("btnCloseSidebarMob").addEventListener("click", () => setMobileView("map"));
 
 /* =====================================================================
- *  PASSWORD GATE LOGIC (1124 · 5-attempt 30s Cooldown)
+ *  PASSWORD GATE LOGIC (5-attempt 30s Cooldown)
  * ===================================================================== */
 let cdTimer = null;
 function checkCooldown() {

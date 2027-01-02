@@ -4,9 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai" />
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+<meta name="Yeti" content="noindex, nofollow, noarchive, nosnippet" />
+<meta name="GPTBot" content="noindex, nofollow" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.supabase.co; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
 <title>🛡 관리자 센터 — KNR Spotting Map v1.0</title>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
 <script src="./config.js"></script>
@@ -194,7 +197,7 @@
     <section id="paneGate" style="display:none;">
       <div class="section-box">
         <h3>1. 이 브라우저의 입장 비밀번호 변경</h3>
-        <p class="section-desc">현재 브라우저의 <code>index.html</code> 접속 잠금 해시를 즉시 변경합니다. (기본 비밀번호: <code>1124</code>)</p>
+        <p class="section-desc">현재 브라우저의 <code>index.html</code> 접속 잠금 해시를 즉시 변경합니다.</p>
         <form id="pwLocalForm" style="display:flex;flex-direction:column;gap:8px;">
           <input class="inp" id="pwCur" type="password" required placeholder="현재 사이트 입장 비밀번호 *" />
           <div class="row-2">
@@ -203,7 +206,7 @@
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
             <button class="btn primary" type="submit" style="flex:1;">💾 해시 변경 저장</button>
-            <button class="btn" type="button" id="btnPwReset">↺ 기본값(1124) 복원</button>
+            <button class="btn" type="button" id="btnPwReset">↺ 초기 배포 해시로 복원</button>
           </div>
           <div class="msg" id="pwLocalMsg"></div>
         </form>
@@ -245,6 +248,7 @@ const SB_ADMIN_STORAGE = "knr_v1_sb_admin";
 const admState = { session: null, online: false, lastSync: null, memos: [], pins: [], feedbacks: [] };
 
 function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function safeImgUrl(u) { try { const p = new URL(String(u || "").trim()); return p.protocol === "https:" ? p.href : ""; } catch { return ""; } }
 function safeImg(raw) {
   if (typeof raw !== "string") return "";
   const val = raw.trim();
@@ -392,7 +396,7 @@ function renderDashboard() {
         <button type="button" class="btn danger sm" data-del-kind="${item.kind}" data-del-id="${esc(item.id)}" data-del-title="${esc(item.title)}" data-del-img="${esc(item.rawImg)}">🗑 삭제</button>
       </div>
       ${item.body ? `<div class="item-body">${esc(item.body)}</div>` : ""}
-      ${item.img ? `<img class="item-thumb" src="${esc(item.img)}" alt="photo" />` : ""}`;
+      ${safeImgUrl(item.img) ? `<img class="item-thumb" src="${esc(safeImgUrl(item.img))}" alt="photo" referrerpolicy="no-referrer" />` : ""}`;
     modList.appendChild(card);
   });
 
@@ -488,7 +492,7 @@ document.getElementById("btnPwReset").addEventListener("click", async () => {
   const cur = document.getElementById("pwCur").value, msg = document.getElementById("pwLocalMsg");
   if ((await hashAccessPw(cur)).toLowerCase() !== getActiveAccessHash().toLowerCase()) { msg.className = "msg err"; msg.textContent = "현재 비밀번호를 먼저 입력하세요."; return; }
   localStorage.removeItem(ACCESS_STORAGE.customHash); localStorage.removeItem(ACCESS_STORAGE.rememberToken); sessionStorage.removeItem(ACCESS_STORAGE.sessionUnlocked);
-  msg.className = "msg ok"; msg.textContent = "✅ 기본값(1124)으로 복원되었습니다."; document.getElementById("pwLocalForm").reset();
+  msg.className = "msg ok"; msg.textContent = "✅ 초기 배포 해시로 복원되었습니다."; document.getElementById("pwLocalForm").reset();
 });
 document.getElementById("btnGenHash").addEventListener("click", async () => {
   const pw = document.getElementById("pwGenInp").value, msg = document.getElementById("pwGenMsg"), out = document.getElementById("pwGenOut");
